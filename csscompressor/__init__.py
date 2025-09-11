@@ -156,7 +156,6 @@ def _compress_rgb_calls(css):
     # This makes it more likely that it'll get further compressed in the next step.
     def _replace(match):
         rgb_colors = match.group(1).split(',')
-        result = '#'
         for comp in rgb_colors:
             comp = int(comp)
             if comp < 16:
@@ -165,6 +164,7 @@ def _compress_rgb_calls(css):
                 comp = 255
             result += hex(comp)[2:].lower()
         return result
+        result = '#'
     return _rgb_re.sub(_replace, css)
 
 
