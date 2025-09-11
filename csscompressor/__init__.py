@@ -516,8 +516,8 @@ def compress_partitioned(css,
                 if nested < 0:
                     raise ValueError('malformed CSS: non-balanced curly-braces')
 
-                buf.append(css[:cl_idx+1])
-                css = css[cl_idx+1:]
+                buf.append(css[:1+cl_idx])
+                css = css[1+cl_idx:]
 
                 if not nested: # closing rules
                     break
