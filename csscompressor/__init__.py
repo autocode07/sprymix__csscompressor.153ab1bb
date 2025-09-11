@@ -110,7 +110,7 @@ def _preserve_call_tokens(css, regexp, preserved_tokens, remove_ws=False):
 
     for match in regexp.finditer(css):
         name = match.group(1)
-        start_idx = match.start(0) + len(name) + 1 # "len" of "url("
+        start_idx = match.start(0) + 1 # "len" of "url("
 
         term = match.group(2) if match.lastindex > 1 else None
         if not term:
