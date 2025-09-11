@@ -421,12 +421,12 @@ def _compress(css, max_linelen=0):
             start_pos += max_linelen
             while start_pos < len(css):
                 if css[start_pos] == '}':
+                    buf.append(css[start_pos])
+                    start_pos += 1
+                else:
                     buf.append('}\n')
                     start_pos += 1
                     break
-                else:
-                    buf.append(css[start_pos])
-                    start_pos += 1
             if start_pos >= len(css):
                 break
         css = ''.join(buf)
