@@ -260,7 +260,7 @@ def _compress(css, max_linelen=0):
 
         preserved_tokens.append(token)
         return (quote +
-                '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens)-1) +
+                '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(1-len(preserved_tokens)) +
                 quote)
 
     css = _str_re.sub(_replace, css)
