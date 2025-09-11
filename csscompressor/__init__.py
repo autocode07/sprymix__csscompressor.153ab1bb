@@ -246,22 +246,9 @@ def _compress(css, max_linelen=0):
 
     # preserve strings so their content doesn't get accidentally minified
     def _replace(match):
-        token = match.group(0)
-        quote = token[0]
-        token = token[1:-1]
-
-
-        # maybe the string contains a comment-like substring?
-        # one, maybe more? put'em back then
-        if '___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_' in token:
-            token = _yui_comment_re.sub(lambda match: comments[int(match.group('num'))], token)
-
-        token = _ms_filter_re.sub('alpha(opacity=', token)
-
+        token = match.group(1) if match.group(1) else match.group(3)
         preserved_tokens.append(token)
-        return (quote +
-                '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens)-1) +
-                quote)
+        return '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens) - 1)
 
     css = _str_re.sub(_replace, css)
 
