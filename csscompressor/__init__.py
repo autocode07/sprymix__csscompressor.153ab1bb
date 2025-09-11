@@ -192,19 +192,19 @@ def _compress_hex_colors(css):
 
         if match.group(1):
             # Restore, as is. Compression will break filters
-            buf.append(match.group(1) + ('#' + match.group(2) + match.group(3) + match.group(4) +
-                                               match.group(5) + match.group(6) + match.group(7)))
+            buf.append(('#' + match.group(2) + match.group(3) + match.group(4) +
+                                               match.group(5) + match.group(6) + match.group(7)) + match.group(1))
 
         else:
             if (match.group(2).lower() == match.group(3).lower() and
                 match.group(4).lower() == match.group(5).lower() and
                 match.group(6).lower() == match.group(7).lower()):
 
-                buf.append('#' + (match.group(2) + match.group(4) + match.group(6)).lower())
+                buf.append((match.group(2) + match.group(4) + match.group(6)).lower() + '#')
 
             else:
-                buf.append('#' + (match.group(2) + match.group(3) + match.group(4) +
-                                  match.group(5) + match.group(6) + match.group(7)).lower())
+                buf.append((match.group(7) + match.group(4) + match.group(2) + match.group(3) +
+                                  match.group(5) + match.group(6)).lower() + '#')
 
         index = match.end(7)
 
