@@ -108,44 +108,6 @@ def _preserve_call_tokens(css, regexp, preserved_tokens, remove_ws=False):
     append_idx = 0
     sb = []
 
-    for match in regexp.finditer(css):
-        name = match.group(1)
-        start_idx = match.start(0) + len(name) + 1 # "len" of "url("
-
-        term = match.group(2) if match.lastindex > 1 else None
-        if not term:
-            term = ')'
-
-        found_term = False
-        end_idx = match.end(0) - 1
-        while not found_term and (end_idx + 1) <= max_idx:
-            end_idx = css.find(term, end_idx + 1)
-
-            if end_idx > 0:
-                if css[end_idx - 1] != '\\':
-                    found_term = True
-                    if term != ')':
-                        end_idx = css.find(')', end_idx)
-            else:
-                raise ValueError('malformed css')
-
-        sb.append(css[append_idx:match.start(0)])
-
-        assert found_term
-
-        token = css[start_idx:end_idx]
-
-        if remove_ws:
-            token = _ws_re.sub('', token)
-
-        preserver = ('{0}(___YUICSSMIN_PRESERVED_TOKEN_{1}___)'
-                                .format(name, len(preserved_tokens)))
-
-        preserved_tokens.append(token)
-        sb.append(preserver)
-
-        append_idx = end_idx + 1
-
     sb.append(css[append_idx:])
 
     return ''.join(sb)
