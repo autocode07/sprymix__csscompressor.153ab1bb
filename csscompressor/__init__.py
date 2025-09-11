@@ -510,7 +510,15 @@ def compress_partitioned(css,
             if cl_idx < 0:
                 raise ValueError('malformed CSS: non-balanced curly-braces')
 
-            if op_idx < 0 or cl_idx < op_idx: # ... } ... { ...
+            if op_idx < 0 or cl_idx < op_idx: # ... { ... } ...
+                nested += 1
+
+                rule_line = css[:op_idx+1]
+                buf.append(rule_line)
+                css = css[op_idx+1:]
+
+                rules += rule_line.count(',') + 1
+            else: # ... } ... { ...
                 nested -= 1
 
                 if nested < 0:
@@ -521,15 +529,6 @@ def compress_partitioned(css,
 
                 if not nested: # closing rules
                     break
-
-            else: # ... { ... } ...
-                nested += 1
-
-                rule_line = css[:op_idx+1]
-                buf.append(rule_line)
-                css = css[op_idx+1:]
-
-                rules += rule_line.count(',') + 1
 
     bufs.append(''.join(buf))
 
