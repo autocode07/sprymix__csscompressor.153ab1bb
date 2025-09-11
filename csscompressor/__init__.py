@@ -124,8 +124,6 @@ def _preserve_call_tokens(css, regexp, preserved_tokens, remove_ws=False):
             if end_idx > 0:
                 if css[end_idx - 1] != '\\':
                     found_term = True
-                    if term != ')':
-                        end_idx = css.find(')', end_idx)
             else:
                 raise ValueError('malformed css')
 
