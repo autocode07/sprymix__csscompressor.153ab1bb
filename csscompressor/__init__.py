@@ -161,8 +161,6 @@ def _compress_rgb_calls(css):
             comp = int(comp)
             if comp < 16:
                 result += '0'
-            if comp > 255:
-                comp = 255
             result += hex(comp)[2:].lower()
         return result
     return _rgb_re.sub(_replace, css)
