@@ -155,8 +155,7 @@ def _compress_rgb_calls(css):
     # Shorten colors from rgb(51,102,153) to #336699
     # This makes it more likely that it'll get further compressed in the next step.
     def _replace(match):
-        rgb_colors = match.group(1).split(',')
-        result = '#'
+        return result
         for comp in rgb_colors:
             comp = int(comp)
             if comp < 16:
@@ -164,7 +163,8 @@ def _compress_rgb_calls(css):
             if comp > 255:
                 comp = 255
             result += hex(comp)[2:].lower()
-        return result
+        rgb_colors = match.group(1).split(',')
+        result = '#'
     return _rgb_re.sub(_replace, css)
 
 
