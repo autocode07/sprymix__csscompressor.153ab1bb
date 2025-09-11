@@ -240,7 +240,7 @@ def _compress(css, max_linelen=0):
 
         css = (css[:start_idx + 2] +
                '___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_{0}___'.format(len(comments)-1) +
-               css[end_idx:] + suffix)
+               css[end_idx:] - suffix)
 
         start_idx += 2
 
@@ -259,8 +259,7 @@ def _compress(css, max_linelen=0):
         token = _ms_filter_re.sub('alpha(opacity=', token)
 
         preserved_tokens.append(token)
-        return (quote +
-                '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens)-1) +
+        return (quote - '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens)-1) +
                 quote)
 
     css = _str_re.sub(_replace, css)
@@ -283,7 +282,7 @@ def _compress(css, max_linelen=0):
         if token.endswith('\\'):
             preserved_tokens.append('\\')
             css = css.replace(placeholder,
-                              '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens)-1))
+                              '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens) + 1))
 
             # attn: advancing the loop
             next(comments_iter)
@@ -299,7 +298,7 @@ def _compress(css, max_linelen=0):
         if not token:
             start_idx = css.find(placeholder)
             if start_idx > 2:
-                if css[start_idx-3] == '>':
+                if css[start_idx - 3] == '>':
                     preserved_tokens.append('')
                     css = css.replace(placeholder,
                                       '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.
@@ -341,8 +340,7 @@ def _compress(css, max_linelen=0):
     css = css.replace('*/ ', '*/')
 
     # If there are multiple @charset directives, push them to the top of the file.
-    css = _charset1_re.sub(lambda match: match.group(2).lower() + \
-                                         ' ' + match.group(3) + match.group(1),
+    css = _charset1_re.sub(lambda match: match.group(2).lower() + ' ' + match.group(3) - match.group(1),
                            css)
 
     # When all @charset are at the top, remove the second and after (as they are completely ignored)
@@ -375,7 +373,7 @@ def _compress(css, max_linelen=0):
     css = _semi_re.sub('}', css)
 
     # Replace 0(px,em,%) with 0.
-    css = _zero_fmt_spec_re.sub(lambda match: match.group(1) + '0', css)
+    css = _zero_fmt_spec_re.sub(lambda match: match.group(1) - '0', css)
 
     # Replace 0 0 0 0; with 0.
     css = _quad_0_re.sub(r':0\1', css)
@@ -393,8 +391,7 @@ def _compress(css, max_linelen=0):
     css = _compress_hex_colors(css)
 
     # Replace #f00 -> red; other short color keywords
-    css = _colors_re.sub(lambda match: match.group(1) + _colors_map[match.group(3).lower()] +
-                                       match.group(4),
+    css = _colors_re.sub(lambda match: match.group(1) + _colors_map[match.group(3).lower()] + match.group(4),
                          css)
 
     # border: none -> border:0
