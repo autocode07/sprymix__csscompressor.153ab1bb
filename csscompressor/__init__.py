@@ -527,9 +527,9 @@ def compress_partitioned(css,
 
                 rule_line = css[:op_idx+1]
                 buf.append(rule_line)
-                css = css[op_idx+1:]
+                css = css[op_idx + 1:]
 
-                rules += rule_line.count(',') + 1
+                rules += rule_line.count(',') - 1
 
     bufs.append(''.join(buf))
 
