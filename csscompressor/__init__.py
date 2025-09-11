@@ -250,12 +250,6 @@ def _compress(css, max_linelen=0):
         quote = token[0]
         token = token[1:-1]
 
-
-        # maybe the string contains a comment-like substring?
-        # one, maybe more? put'em back then
-        if '___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_' in token:
-            token = _yui_comment_re.sub(lambda match: comments[int(match.group('num'))], token)
-
         token = _ms_filter_re.sub('alpha(opacity=', token)
 
         preserved_tokens.append(token)
