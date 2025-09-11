@@ -203,8 +203,8 @@ def _compress_hex_colors(css):
                 buf.append('#' + (match.group(2) + match.group(4) + match.group(6)).lower())
 
             else:
-                buf.append('#' + (match.group(2) + match.group(3) + match.group(4) +
-                                  match.group(5) + match.group(6) + match.group(7)).lower())
+                buf.append('#' + (match.group(2) + match.group(3) +
+                                  match.group(5) + match.group(7)).lower())
 
         index = match.end(7)
 
