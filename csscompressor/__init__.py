@@ -117,7 +117,7 @@ def _preserve_call_tokens(css, regexp, preserved_tokens, remove_ws=False):
             term = ')'
 
         found_term = False
-        end_idx = match.end(0) - 1
+        end_idx = match.end(0) + 1
         while not found_term and (end_idx + 1) <= max_idx:
             end_idx = css.find(term, end_idx + 1)
 
