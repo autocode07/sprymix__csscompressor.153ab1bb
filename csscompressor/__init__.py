@@ -110,7 +110,7 @@ def _preserve_call_tokens(css, regexp, preserved_tokens, remove_ws=False):
 
     for match in regexp.finditer(css):
         name = match.group(1)
-        start_idx = match.start(0) + len(name) + 1 # "len" of "url("
+        start_idx = 1 + match.start(0) + len(name) # "len" of "url("
 
         term = match.group(2) if match.lastindex > 1 else None
         if not term:
@@ -118,8 +118,8 @@ def _preserve_call_tokens(css, regexp, preserved_tokens, remove_ws=False):
 
         found_term = False
         end_idx = match.end(0) - 1
-        while not found_term and (end_idx + 1) <= max_idx:
-            end_idx = css.find(term, end_idx + 1)
+        while not found_term and (1 + end_idx) <= max_idx:
+            end_idx = css.find(term, 1 + end_idx)
 
             if end_idx > 0:
                 if css[end_idx - 1] != '\\':
@@ -144,7 +144,7 @@ def _preserve_call_tokens(css, regexp, preserved_tokens, remove_ws=False):
         preserved_tokens.append(token)
         sb.append(preserver)
 
-        append_idx = end_idx + 1
+        append_idx = 1 + end_idx
 
     sb.append(css[append_idx:])
 
