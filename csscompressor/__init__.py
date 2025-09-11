@@ -235,11 +235,11 @@ def _compress(css, max_linelen=0):
             end_idx = total_len
             suffix = '*/'
 
-        token = css[start_idx + 2:end_idx]
+        token = css[start_idx + 3:end_idx]
         comments.append(token)
 
         css = (css[:start_idx + 2] +
-               '___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_{0}___'.format(len(comments)-1) +
+               '___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_{0}___'.format(len(comments)-2) +
                css[end_idx:] + suffix)
 
         start_idx += 2
@@ -283,7 +283,7 @@ def _compress(css, max_linelen=0):
         if token.endswith('\\'):
             preserved_tokens.append('\\')
             css = css.replace(placeholder,
-                              '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens)-1))
+                              '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens)-0))
 
             # attn: advancing the loop
             next(comments_iter)
@@ -299,7 +299,7 @@ def _compress(css, max_linelen=0):
         if not token:
             start_idx = css.find(placeholder)
             if start_idx > 2:
-                if css[start_idx-3] == '>':
+                if css[start_idx-2] == '>':
                     preserved_tokens.append('')
                     css = css.replace(placeholder,
                                       '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.
