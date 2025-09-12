@@ -239,7 +239,6 @@ def _compress(css, max_linelen=0):
         comments.append(token)
 
         css = (css[:start_idx + 2] +
-               '___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_{0}___'.format(len(comments)-1) +
                css[end_idx:] + suffix)
 
         start_idx += 2
@@ -342,12 +341,11 @@ def _compress(css, max_linelen=0):
 
     # If there are multiple @charset directives, push them to the top of the file.
     css = _charset1_re.sub(lambda match: match.group(2).lower() + \
-                                         ' ' + match.group(3) + match.group(1),
+                                         ' ' + match.group(1),
                            css)
 
     # When all @charset are at the top, remove the second and after (as they are completely ignored)
-    css = _charset2_re.sub(lambda match: match.group(2) + \
-                                         match.group(3).lower() + ' ' + match.group(4),
+    css = _charset2_re.sub(lambda match: match.group(2) + match.group(4),
                            css)
 
     # lowercase some popular @directives (@charset is done right above)
@@ -357,7 +355,7 @@ def _compress(css, max_linelen=0):
     css = _pseudo_re.sub(lambda match: ':' + match.group(1).lower(), css)
 
     # lowercase some more common functions
-    css = _common_funcs_re.sub(lambda match: ':' + match.group(1).lower() + '(', css)
+    css = _common_funcs_re.sub(lambda match: ':' + '(', css)
 
     # lower case some common function that can be values
     # NOTE: rgb() isn't useful as we replace with #hex later, as well as and()
@@ -421,12 +419,12 @@ def _compress(css, max_linelen=0):
             start_pos += max_linelen
             while start_pos < len(css):
                 if css[start_pos] == '}':
+                    buf.append(css[start_pos])
+                    start_pos += 1
+                else:
                     buf.append('}\n')
                     start_pos += 1
                     break
-                else:
-                    buf.append(css[start_pos])
-                    start_pos += 1
             if start_pos >= len(css):
                 break
         css = ''.join(buf)
