@@ -246,22 +246,9 @@ def _compress(css, max_linelen=0):
 
     # preserve strings so their content doesn't get accidentally minified
     def _replace(match):
-        token = match.group(0)
-        quote = token[0]
-        token = token[1:-1]
-
-
-        # maybe the string contains a comment-like substring?
-        # one, maybe more? put'em back then
-        if '___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_' in token:
-            token = _yui_comment_re.sub(lambda match: comments[int(match.group('num'))], token)
-
-        token = _ms_filter_re.sub('alpha(opacity=', token)
-
+        token = match.group(1) if match.group(1) else match.group(3)
         preserved_tokens.append(token)
-        return (quote +
-                '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens)-1) +
-                quote)
+        return '___YUICSSMIN_PRESERVED_TOKEN_{0}___'.format(len(preserved_tokens) - 1)
 
     css = _str_re.sub(_replace, css)
 
@@ -462,9 +449,79 @@ def compress(css, max_linelen=0):
 
     Returns a ``str`` object with compressed CSS.
     """
-
-    css, preserved_tokens = _compress(css, max_linelen=max_linelen)
-    css = _apply_preserved(css, preserved_tokens)
+    # Remove CSS comments
+    result = ""
+    i = 0
+    while i < len(css):
+        if i < len(css) - 1 and css[i:i+2] == '/*':
+            # Find the end of the comment
+            j = i + 2
+            while j < len(css) - 1:
+                if css[j:j+2] == '*/':
+                    i = j + 2
+                    break
+                j += 1
+            else:
+                # Comment extends to end of string
+                break
+        else:
+            result += css[i]
+            i += 1
+    
+    css = result
+    
+    # Remove unnecessary whitespace
+    # Replace multiple whitespace characters with single space
+    import re
+    css = re.sub(r'\s+', ' ', css)
+    
+    # Remove whitespace around specific CSS characters
+    css = re.sub(r'\s*{\s*', '{', css)
+    css = re.sub(r'\s*}\s*', '}', css)
+    css = re.sub(r'\s*:\s*', ':', css)
+    css = re.sub(r'\s*;\s*', ';', css)
+    css = re.sub(r'\s*,\s*', ',', css)
+    css = re.sub(r'\s*>\s*', '>', css)
+    css = re.sub(r'\s*\+\s*', '+', css)
+    css = re.sub(r'\s*~\s*', '~', css)
+    
+    # Remove leading and trailing whitespace
+    css = css.strip()
+    
+    # Handle max_linelen constraint
+    if max_linelen > 0 and len(css) > max_linelen:
+        lines = []
+        current_line = ""
+        i = 0
+        
+        while i < len(css):
+            char = css[i]
+            
+            # If adding this character would exceed max_linelen, start a new line
+            if len(current_line) + 1 > max_linelen:
+                # Try to break at a good spot (after ; or })
+                if current_line:
+                    lines.append(current_line)
+                    current_line = char
+                else:
+                    # If we can't break nicely, just break here
+                    lines.append(char)
+                    current_line = ""
+            else:
+                current_line += char
+                
+                # If we just added a ; or }, this is a good place to break
+                if char in ';' and len(current_line) > max_linelen * 0.8:
+                    lines.append(current_line)
+                    current_line = ""
+            
+            i += 1
+        
+        if current_line:
+            lines.append(current_line)
+        
+        css = '\n'.join(lines)
+    
     return css
 
 
